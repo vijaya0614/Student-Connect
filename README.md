@@ -39,15 +39,14 @@ Student Skill Connect is a frontend web application that enables students to sho
 ---
 
 
----
 
-## 🚀 How to Run
+##  How to Run
 - Download or clone the repository  
 - Open `index.html` in a browser  
 
 ---
 
-## 🌱 Future Scope
+##  Future Scope
 - Backend & database integration  
 - Messaging and payments  
 - User profile management  
