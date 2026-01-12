@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard | Student Skill Connect</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #4a90e2;
+        --accent-color: #ffd166;
+        --bg-gradient: linear-gradient(145deg, #e8f2ff, #ffffff);
+        --shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        --text-dark: #1e1e1e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-dark);
+        display: flex;
+        min-height: 100vh;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* Floating Background Glow */
+      body::before {
+        content: "";
+        position: absolute;
+        top: -200px;
+        left: -100px;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(
+          circle,
+          rgba(74, 144, 226, 0.25),
+          transparent 70%
+        );
+        animation: floatGlow 6s ease-in-out infinite alternate;
+        z-index: 0;
+      }
+      @keyframes floatGlow {
+        from {
+          transform: translate(0, 0);
+        }
+        to {
+          transform: translate(40px, 60px);
+        }
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 260px;
+        background: #ffffff;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 30px 20px;
+        position: fixed;
+        height: 100vh;
+        z-index: 10;
+      }
+
+      .sidebar h2 {
+        color: var(--primary-color);
+        text-align: center;
+        margin-bottom: 40px;
+        font-weight: 700;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        transition: all 0.3s ease;
+      }
+
+      .nav-links a.active,
+      .nav-links a:hover {
+        background: rgba(74, 144, 226, 0.1);
+        color: var(--primary-color);
+        transform: translateX(4px);
+      }
+
+      .logout {
+        text-align: center;
+        font-size: 0.95rem;
+        color: #666;
+        cursor: pointer;
+      }
+
+      .logout:hover {
+        color: var(--primary-color);
+      }
+
+      /* Main Area */
+      .main-content {
+        margin-left: 280px;
+        flex-grow: 1;
+        padding: 60px;
+        animation: fadeIn 1s ease;
+        position: relative;
+        z-index: 1;
+      }
+
+      header {
+        margin-bottom: 40px;
+      }
+
+      header h1 {
+        color: var(--primary-color);
+        font-size: 2.2rem;
+      }
+
+      header p {
+        color: #555;
+        font-size: 1.05rem;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Panels */
+      .panel {
+        display: none;
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.6s ease;
+      }
+
+      .panel.active {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .panel h2 {
+        color: var(--primary-color);
+        margin-bottom: 25px;
+        font-size: 1.6rem;
+      }
+
+      /* Explore Gigs */
+      .gigs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+      }
+
+      .gig-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .gig-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 30px rgba(74, 144, 226, 0.15);
+      }
+
+      .gig-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .client-rating {
+        background: #eaf2ff;
+        color: var(--primary-color);
+        font-size: 0.85rem;
+        padding: 5px 10px;
+        border-radius: 6px;
+      }
+
+      .gig-card h4 {
+        margin: 10px 0;
+        font-size: 1.1rem;
+      }
+
+      .gig-details {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 10px;
+      }
+
+      .skills {
+        margin: 8px 0;
+      }
+
+      .skill-tag {
+        background: rgba(74, 144, 226, 0.1);
+        color: var(--primary-color);
+        font-size: 0.8rem;
+        padding: 4px 10px;
+        border-radius: 6px;
+        margin-right: 6px;
+      }
+
+      .button-primary {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .button-primary:hover {
+        background-color: #3f7fd1;
+      }
+
+      /* Applications */
+      .application-item {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 20px 25px;
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+      }
+
+      .progress-bar {
+        height: 8px;
+        border-radius: 5px;
+        background: #e3e3e3;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 60%;
+        background: var(--primary-color);
+        transition: width 1s ease;
+      }
+
+      /* Earnings */
+      .earnings-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #ffffffb0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .earnings-table th,
+      .earnings-table td {
+        padding: 14px 18px;
+        text-align: left;
+      }
+
+      .earnings-table th {
+        background: rgba(74, 144, 226, 0.1);
+        color: var(--primary-color);
+      }
+
+      .earnings-table tr:nth-child(even) {
+        background: rgba(74, 144, 226, 0.05);
+      }
+
+      /* Portfolio */
+      .portfolio-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 25px;
+      }
+
+      .portfolio-item {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        transition: transform 0.3s ease;
+      }
+
+      .portfolio-item:hover {
+        transform: translateY(-6px);
+      }
+
+      .portfolio-image {
+        height: 160px;
+        background-size: cover;
+        background-position: center;
+      }
+
+      .portfolio-info {
+        padding: 15px 18px;
+      }
+
+      .portfolio-info h4 {
+        margin: 0 0 8px;
+        color: var(--primary-color);
+      }
+
+      .portfolio-info p {
+        font-size: 0.9rem;
+        color: #555;
+      }
+
+      .tags {
+        margin-top: 10px;
+      }
+
+      .tag {
+        background: rgba(74, 144, 226, 0.1);
+        color: var(--primary-color);
+        font-size: 0.8rem;
+        padding: 4px 10px;
+        border-radius: 6px;
+        margin-right: 6px;
+      }
+
+      @media (max-width: 850px) {
+        .sidebar {
+          width: 70px;
+        }
+        .sidebar h2 {
+          display: none;
+        }
+        .nav-links a span {
+          display: none;
+        }
+        .main-content {
+          margin-left: 90px;
+          padding: 30px;
+        }
+      }
+      body {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+body.loaded {
+  opacity: 1;
+}
+
+    </style>
+  </head>
+
+  <body>
+    <div class="sidebar">
+      <div>
+        <h2>Skill Connect</h2>
+        <div class="nav-links">
+          <a href="#" class="active" onclick="showPanel('gigs')">🎯 <span>Explore Gigs</span></a>
+          <a href="#" onclick="showPanel('applications')">📁 <span>Applications</span></a>
+          <a href="#" onclick="showPanel('earnings')">💰 <span>Earnings</span></a>
+          <a href="#" onclick="showPanel('portfolio')">🧾 <span>Portfolio</span></a>
+        </div>
+      </div>
+      <p class="logout" onclick="logout()">Logout</p>
+    </div>
+
+    <div class="main-content">
+      <header>
+        <h1 id="welcome">Welcome, Student!</h1>
+        <p>Find projects, track progress, and grow your professional portfolio.</p>
+      </header>
+
+      <!-- Gigs -->
+      <div class="panel active" id="gigs">
+        <h2>🎯 Explore Gigs</h2>
+        <div class="gigs-grid">
+          <div class="gig-card">
+            <div class="gig-header">
+              <h4>Logo Design for Cafe</h4>
+              <span class="client-rating">⭐ 4.8</span>
+            </div>
+            <p class="gig-details">Client: Rahul V. | Deadline: 2 Days</p>
+            <div class="skills">
+              <span class="skill-tag">Photoshop</span>
+              <span class="skill-tag">Illustrator</span>
+            </div>
+            <p>Need a modern logo for our new coffee shop. ₹1500 Budget.</p>
+            <button class="button-primary">Apply Now</button>
+          </div>
+
+          <div class="gig-card">
+            <div class="gig-header">
+              <h4>Video Editor for Fest</h4>
+              <span class="client-rating">⭐ 5.0</span>
+            </div>
+            <p class="gig-details">Client: Nisha Arts | Duration: 3 Days</p>
+            <div class="skills">
+              <span class="skill-tag">Premiere Pro</span>
+              <span class="skill-tag">After Effects</span>
+            </div>
+            <p>Create an engaging 3-min aftermovie for our annual fest. ₹2500 Budget.</p>
+            <button class="button-primary">Apply Now</button>
+          </div>
+
+          <div class="gig-card">
+            <div class="gig-header">
+              <h4>Frontend Developer Needed</h4>
+              <span class="client-rating">⭐ 4.9</span>
+            </div>
+            <p class="gig-details">Client: StartX | Duration: 1 Week</p>
+            <div class="skills">
+              <span class="skill-tag">React</span>
+              <span class="skill-tag">UI/UX</span>
+            </div>
+            <p>Develop responsive landing page for college startup. ₹4000 Project.</p>
+            <button class="button-primary">Apply Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applications -->
+      <div class="panel" id="applications">
+        <h2>📁 My Applications</h2>
+        <div class="application-item">
+          <strong>Logo Design for Cafe</strong> — <span>Pending Review</span>
+          <div class="progress-bar"><div class="progress-fill" style="width: 40%"></div></div>
+        </div>
+        <div class="application-item">
+          <strong>Video Editor for Fest</strong> — <span>Accepted</span>
+          <div class="progress-bar"><div class="progress-fill" style="width: 90%"></div></div>
+        </div>
+        <div class="application-item">
+          <strong>Social Media Posters</strong> — <span>Rejected</span>
+          <div class="progress-bar"><div class="progress-fill" style="width: 0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Earnings -->
+      <div class="panel" id="earnings">
+        <h2>💰 Earnings History</h2>
+        <table class="earnings-table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Client</th>
+              <th>Date Completed</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Logo Design for Cafe</td>
+              <td>Rahul Verma</td>
+              <td>Oct 2, 2025</td>
+              <td>₹1500</td>
+              <td style="color:green;">Paid</td>
+            </tr>
+            <tr>
+              <td>Video Editor for Fest</td>
+              <td>Nisha Arts</td>
+              <td>Oct 10, 2025</td>
+              <td>₹2500</td>
+              <td style="color:green;">Paid</td>
+            </tr>
+            <tr>
+              <td>Poster Design</td>
+              <td>BrandX</td>
+              <td>Oct 18, 2025</td>
+              <td>₹2500</td>
+              <td style="color:orange;">Pending</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Portfolio -->
+      <div class="panel" id="portfolio">
+        <h2>🧾 My Portfolio</h2>
+        <div class="portfolio-gallery">
+          <div class="portfolio-item">
+            <div
+              class="portfolio-image"
+              style="background-image:url('https://images.unsplash.com/photo-1515378791036-0648a3ef77b2');"
+            ></div>
+            <div class="portfolio-info">
+              <h4>Coffee Logo</h4>
+              <p>Modern flat design logo created for a cafe branding project.</p>
+              <div class="tags">
+                <span class="tag">Logo Design</span>
+                <span class="tag">Branding</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="portfolio-item">
+            <div
+              class="portfolio-image"
+              style="background-image:url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f');"
+            ></div>
+            <div class="portfolio-info">
+              <h4>College Fest Video</h4>
+              <p>Highlight video showcasing fun and energy of the fest.</p>
+              <div class="tags">
+                <span class="tag">Editing</span>
+                <span class="tag">After Effects</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="portfolio-item">
+            <div
+              class="portfolio-image"
+              style="background-image:url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4');"
+            ></div>
+            <div class="portfolio-info">
+              <h4>App UI Design</h4>
+              <p>Minimal UI concept for a food delivery app using Figma.</p>
+              <div class="tags">
+                <span class="tag">UI/UX</span>
+                <span class="tag">Figma</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const panels = document.querySelectorAll(".panel");
+      const links = document.querySelectorAll(".nav-links a");
+
+      function showPanel(id) {
+        panels.forEach((p) => p.classList.remove("active"));
+        links.forEach((l) => l.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        event.target.closest("a").classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      const name = localStorage.getItem("userName") || "Student";
+      document.getElementById("welcome").textContent = `Welcome, ${name}!`;
+
+      function logout() {
+        document.body.style.opacity = "0";
+        setTimeout(() => (window.location.href = "index.html"), 500);
+      }
+      // Auto open panel if a hash (like #skills) is present
+window.addEventListener("load", () => {
+  const hash = window.location.hash.substring(1);
+  if (hash && document.getElementById(hash)) {
+    showPanel(hash);
+  } else {
+    showPanel("gigs"); // Default panel
+  }
+});
+window.addEventListener("load", () => {
+  document.body.classList.add("loaded");
+});
+
+    </script>
+  </body>
+</html>

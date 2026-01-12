@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Skill Connect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #4a90e2;
+        --accent-color: #ffd166;
+        --text-color: #1e1e1e;
+        --bg-soft-white: #f9fafb;
+        --bg-white: #ffffff;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: var(--bg-soft-white);
+        color: var(--text-color);
+        margin: 0;
+        padding: 0;
+      }
+
+      h1, h2, h3, h4 {
+        color: var(--text-color);
+      }
+
+      /* Navbar */
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 5%;
+        background-color: var(--bg-white);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .navbar-logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+      }
+      .navbar-links a {
+        margin-left: 20px;
+        text-decoration: none;
+        color: var(--text-color);
+        font-weight: 600;
+      }
+
+      /* Buttons */
+      .button-primary {
+        background-color: var(--primary-color);
+        color: var(--bg-white);
+        padding: 12px 24px;
+        border: none;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .button-primary:hover {
+        transform: scale(1.05);
+      }
+      .button-secondary {
+        background-color: var(--accent-color);
+        color: var(--text-color);
+        padding: 12px 24px;
+        border: none;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .button-secondary:hover {
+        transform: scale(1.05);
+      }
+
+      /* Hero Section */
+      #hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding: 100px 5%;
+        background: radial-gradient(
+          circle at top left,
+          rgba(74, 144, 226, 0.3) 0%,
+          rgba(74, 144, 226, 0.15) 25%,
+          rgba(255, 255, 255, 1) 70%
+        ),
+        linear-gradient(to bottom right, #f5f9ff, #ffffff);
+        min-height: 80vh;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #hero::after {
+        content: "";
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(74, 144, 226, 0.25), transparent 70%);
+        top: -100px;
+        right: -150px;
+        z-index: 0;
+        filter: blur(40px);
+      }
+
+      .hero-content {
+        flex-basis: 50%;
+        text-align: center;
+        z-index: 1;
+      }
+
+      .hero-content h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 20px;
+      }
+
+      .hero-content p {
+        font-size: 1.1rem;
+        color: #444;
+        margin-bottom: 35px;
+      }
+
+      .hero-buttons a {
+        margin: 0 10px;
+      }
+
+      .hero-animation {
+        flex-basis: 40%;
+        display: flex;
+        justify-content: space-between;
+        height: 380px;
+        overflow: hidden;
+        position: relative;
+        background: rgba(255, 255, 255, 0.7);
+        border-radius: 12px;
+        padding: 20px;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+      }
+
+      .project-feed, .talent-feed {
+        width: 48%;
+        animation: scroll-up 20s linear infinite;
+      }
+
+      .feed-item {
+        background: var(--bg-white);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .talent-feed {
+        animation-direction: reverse;
+      }
+
+      @keyframes scroll-up {
+        0% { transform: translateY(0); }
+        100% { transform: translateY(-50%); }
+      }
+
+      /* Sections */
+      section {
+        padding: 60px 5%;
+        text-align: center;
+      }
+
+      h2 {
+        font-size: 2.2rem;
+        color: var(--primary-color);
+        margin-bottom: 40px;
+      }
+
+      /* How It Works */
+      .steps-container {
+        display: flex;
+        justify-content: space-around;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .step-card {
+        background: var(--bg-soft-white);
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        flex-basis: 30%;
+        transition: transform 0.3s ease;
+      }
+
+      .step-card:hover {
+        transform: translateY(-8px);
+      }
+
+      /* Skills */
+      .skills-carousel {
+        display: flex;
+        gap: 15px;
+        overflow-x: auto;
+        padding: 20px 0;
+        scrollbar-width: none;
+      }
+
+      .skills-carousel::-webkit-scrollbar {
+        display: none;
+      }
+
+      .skill-card {
+        flex: 0 0 auto;
+        padding: 20px 30px;
+        background: linear-gradient(135deg, var(--primary-color), #6a11cb);
+        color: white;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: transform 0.3s ease;
+      }
+
+      .skill-card:hover {
+        transform: scale(1.05);
+      }
+
+      /* Trust Section */
+      .trust-container {
+        display: flex;
+        justify-content: space-around;
+        gap: 30px;
+        flex-wrap: wrap;
+      }
+
+      .trust-card {
+        background: var(--bg-soft-white);
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        flex-basis: 45%;
+        text-align: left;
+        transition: transform 0.3s ease;
+      }
+
+      .trust-card:hover {
+        transform: translateY(-5px);
+      }
+
+      .trust-card h4 {
+        margin-top: 0;
+        font-size: 1.2rem;
+      }
+
+      .trust-card .rating {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-top: 15px;
+      }
+
+      @media (max-width: 900px) {
+        #hero {
+          flex-direction: column;
+          text-align: center;
+          background: radial-gradient(
+            circle at top,
+            rgba(74, 144, 226, 0.3) 0%,
+            rgba(255, 255, 255, 1) 80%
+          );
+        }
+        .hero-animation {
+          margin-top: 40px;
+          width: 90%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="navbar-logo">Student Skill Connect</div>
+      <div class="navbar-links">
+        <a href="#how-it-works">How It Works</a>
+        
+        
+        <a href="browse-skills.html" class="button-primary">Browse Skills</a>
+
+
+        
+        <a href="auth.html?mode=login" class="button-secondary">Login</a>
+        <a href="auth.html?mode=signup" class="button-primary">Sign Up</a>
+
+
+        
+      </div>
+    </nav>
+
+    <header id="hero">
+      <div class="hero-content">
+        <h1>Student Skill Connect</h1>
+        <p>
+          Connecting talented students with clients who need creative and affordable
+          services — earn experience, build your portfolio, and grow your future.
+        </p>
+        <div class="hero-buttons">
+          
+         
+          <!-- Inside your hero section buttons -->
+ <a href="auth.html?mode=signup" class="button-primary">Join as Student</a>
+          <a href="auth.html?mode=login" class="button-secondary">Hire a Student</a>
+
+        </div>
+      </div>
+
+      <div class="hero-animation">
+        <div class="project-feed">
+          <div class="feed-item">Need logo for my new cafe - ₹1500</div>
+          <div class="feed-item">Looking for a 3-min video editor...</div>
+          <div class="feed-item">Help me with a Python script...</div>
+          <div class="feed-item">Social media posts for 1 week...</div>
+        </div>
+        <div class="talent-feed">
+          <div class="feed-item">Ananya S. | Graphic Designer | ⭐️ 4.9</div>
+          <div class="feed-item">Rohan K. | React Developer | ⭐️ 5.0</div>
+          <div class="feed-item">Priya V. | Content Writer | ⭐️ 4.8</div>
+        </div>
+      </div>
+    </header>
+
+    <section id="how-it-works">
+      <h2>How It Works</h2>
+      <div class="steps-container">
+        <div class="step-card">
+          <h3>1️⃣ Create Profile</h3>
+          <p>Showcase your skills, past work, and hourly rate.</p>
+        </div>
+        <div class="step-card">
+          <h3>2️⃣ Clients Post Jobs</h3>
+          <p>Clients list small gigs and events needing skilled students.</p>
+        </div>
+        <div class="step-card">
+          <h3>3️⃣ Get Hired & Paid</h3>
+          <p>Work on real projects, earn money, and gain experience.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+  const links = document.querySelectorAll(".navbar-links a");
+  links.forEach(link => {
+    link.addEventListener("click", e => {
+      if (link.getAttribute("href").includes("auth.html")) {
+        e.preventDefault();
+        document.body.style.transition = "opacity 0.5s ease";
+        document.body.style.opacity = "0";
+        setTimeout(() => {
+          window.location.href = link.href;
+        }, 500);
+      }
+    });
+  });
+</script>
+
+  </body>
+</html>

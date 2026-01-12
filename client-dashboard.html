@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Client Dashboard | Student Skill Connect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  :root {
+    --primary-color: #4a90e2;
+    --primary-light: #e8f0ff;
+    --accent-color: #ffd166;
+    --accent-dark: #e8a800;
+    --success-color: #2ecc71;
+    --danger-color: #e74c3c;
+    --warning-color: #f39c12;
+    --bg-light: #f9fafc;
+    --bg-dark: #121212;
+    --card-light: #ffffff;
+    --card-dark: #1e1e1e;
+    --text-light: #1e1e1e;
+    --text-dark: #f0f0f0;
+    --text-muted-light: #6b7280;
+    --text-muted-dark: #9ca3af;
+    --border-light: #e5e7eb;
+    --border-dark: #374151;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    --shadow-dark: 0 4px 12px rgba(0, 0, 0, 0.2);
+    --sidebar-width: 260px;
+    --sidebar-width-collapsed: 80px;
+    --header-height: 70px;
+  }
+
+  /* --- Base Styles --- */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: "Poppins", sans-serif;
+    background: var(--bg-light);
+    color: var(--text-light);
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+
+  /* --- Dark Mode --- */
+  body.dark {
+    --bg-light: var(--bg-dark);
+    --card-light: var(--card-dark);
+    --text-light: var(--text-dark);
+    --text-muted-light: var(--text-muted-dark);
+    --border-light: var(--border-dark);
+    --primary-light: #1d2a44;
+    --shadow: var(--shadow-dark);
+  }
+
+  /* --- Sidebar --- */
+  .sidebar {
+    width: var(--sidebar-width);
+    background: var(--card-light);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    padding: 25px 20px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 100;
+    transition: width 0.3s ease;
+  }
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    padding-left: 5px;
+  }
+  .sidebar-header i {
+    font-size: 1.8rem;
+    color: var(--primary-color);
+  }
+  .sidebar-header h2 {
+    color: var(--primary-color);
+    font-weight: 700;
+    font-size: 1.3rem;
+    white-space: nowrap;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+  }
+  .sidebar-nav {
+    flex: 1;
+  }
+  .sidebar-nav a {
+    text-decoration: none;
+    color: var(--text-muted-light);
+    width: 100%;
+    padding: 14px 20px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .sidebar-nav a i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+  }
+  .sidebar-nav a:hover,
+  .sidebar-nav a.active {
+    background: var(--primary-color);
+    color: #fff;
+    transform: translateX(5px);
+  }
+  .sidebar-toggle {
+    background: var(--primary-light);
+    border: none;
+    border-radius: 10px;
+    color: var(--primary-color);
+    padding: 12px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+  }
+  .sidebar-toggle:hover {
+    background: var(--primary-color);
+    color: #fff;
+  }
+  /* Collapsed Sidebar */
+  body.sidebar-collapsed .sidebar {
+    width: var(--sidebar-width-collapsed);
+  }
+  body.sidebar-collapsed .sidebar-header h2,
+  body.sidebar-collapsed .sidebar-nav a span {
+    opacity: 0;
+    visibility: hidden;
+    width: 0;
+  }
+  body.sidebar-collapsed .sidebar-nav a {
+    justify-content: center;
+    padding: 14px;
+  }
+  body.sidebar-collapsed .sidebar-header {
+    justify-content: center;
+    padding-left: 0;
+  }
+  body.sidebar-collapsed .sidebar-toggle i {
+    transform: rotate(180deg);
+  }
+  body.sidebar-collapsed .main {
+    margin-left: var(--sidebar-width-collapsed);
+    width: calc(100% - var(--sidebar-width-collapsed));
+  }
+
+  /* --- Main Content --- */
+  .main {
+    flex: 1;
+    margin-left: var(--sidebar-width);
+    padding: 30px;
+    padding-top: var(--header-height);
+    width: calc(100% - var(--sidebar-width));
+    overflow-y: auto;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  /* --- Header --- */
+  .main-header {
+    background: var(--bg-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    height: var(--header-height);
+    position: fixed;
+    top: 0;
+    left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+    z-index: 50;
+    border-bottom: 1px solid var(--border-light);
+    transition: all 0.3s ease;
+  }
+  body.sidebar-collapsed .main-header {
+    left: var(--sidebar-width-collapsed);
+    width: calc(100% - var(--sidebar-width-collapsed));
+  }
+  .search-bar {
+    position: relative;
+  }
+  .search-bar input {
+    background: var(--primary-light);
+    border: none;
+    border-radius: 20px;
+    padding: 10px 15px 10px 40px;
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    width: 300px;
+    transition: all 0.3s;
+  }
+  body.dark .search-bar input {
+    background: var(--card-dark);
+  }
+  .search-bar input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--primary-color);
+  }
+  .search-bar i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted-light);
+  }
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+  }
+  .toggle-mode {
+    cursor: pointer;
+    font-size: 1.3rem;
+    color: var(--text-muted-light);
+    transition: color 0.3s;
+  }
+  .toggle-mode:hover {
+    color: var(--primary-color);
+  }
+  .profile-avatar {
+    position: relative;
+    cursor: pointer;
+  }
+  .profile-avatar img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--primary-color);
+  }
+  .profile-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 55px;
+    background: var(--card-light);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    width: 200px;
+    overflow: hidden;
+    animation: fadeInDown 0.3s ease;
+    z-index: 100;
+  }
+  .profile-dropdown.active {
+    display: block;
+  }
+  .profile-dropdown .user-info {
+    padding: 15px;
+    border-bottom: 1px solid var(--border-light);
+    text-align: center;
+  }
+  .profile-dropdown .user-info h4 {
+    color: var(--text-light);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .profile-dropdown .user-info p {
+    font-size: 0.8rem;
+    color: var(--text-muted-light);
+  }
+  .profile-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    text-decoration: none;
+    color: var(--text-muted-light);
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+  }
+  .profile-dropdown a i {
+    width: 15px;
+  }
+  .profile-dropdown a:hover {
+    background: var(--primary-light);
+    color: var(--primary-color);
+  }
+  .profile-dropdown a.logout {
+    color: var(--danger-color);
+  }
+  .profile-dropdown a.logout:hover {
+    background: #fbebee;
+  }
+
+  /* --- Dashboard Greeting --- */
+  .dashboard-greeting {
+    margin-bottom: 25px;
+  }
+  .dashboard-greeting h1 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--text-light);
+  }
+  .dashboard-greeting p {
+    font-size: 1rem;
+    color: var(--text-muted-light);
+  }
+
+  /* --- Live feed (Ticker) --- */
+  .ticker {
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--primary-color), #2a73c2);
+    color: #fff;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.2);
+  }
+  .ticker span {
+    display: inline-block;
+    white-space: nowrap;
+    padding-left: 100%;
+    animation: scroll 25s linear infinite;
+  }
+  @keyframes scroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* --- Overview Cards --- */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+  .card {
+    background: var(--card-light);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    padding: 25px;
+    transition: all 0.3s ease;
+    animation: fadeInUp 0.5s ease backwards;
+  }
+  .card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+  }
+  .card:nth-child(1) {
+    animation-delay: 0.1s;
+  }
+  .card:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .card:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .card:nth-child(4) {
+    animation-delay: 0.4s;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+  .card-header h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-muted-light);
+  }
+  .card-header i {
+    font-size: 1.3rem;
+    padding: 10px;
+    border-radius: 50%;
+    color: #fff;
+  }
+  .card:nth-child(1) .card-header i {
+    background: var(--primary-color);
+  }
+  .card:nth-child(2) .card-header i {
+    background: var(--success-color);
+  }
+  .card:nth-child(3) .card-header i {
+    background: var(--accent-color);
+  }
+  .card:nth-child(4) .card-header i {
+    background: var(--danger-color);
+  }
+  .card p.value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--text-light);
+  }
+  .card p.change {
+    font-size: 0.85rem;
+    margin-top: 5px;
+  }
+  .card p.change.positive {
+    color: var(--success-color);
+  }
+  .card p.change.negative {
+    color: var(--danger-color);
+  }
+
+  /* --- Data & Activity Grid --- */
+  .data-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+  .section {
+    background: var(--card-light);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    animation: fadeInUp 0.5s ease backwards;
+  }
+  .section:nth-child(1) {
+    animation-delay: 0.6s;
+  }
+  .section:nth-child(2) {
+    animation-delay: 0.7s;
+  }
+  .section h2 {
+    margin-bottom: 20px;
+    color: var(--text-light);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  /* --- Gigs Table --- */
+  .gig-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .gig-tabs button {
+    background: none;
+    border: none;
+    padding: 10px 15px;
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-muted-light);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s;
+  }
+  .gig-tabs button:hover {
+    color: var(--text-light);
+  }
+  .gig-tabs button.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+  }
+  .gig-table-wrapper {
+    overflow-x: auto;
+  }
+  .gig-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .gig-table th,
+  .gig-table td {
+    padding: 14px 10px;
+    text-align: left;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border-light);
+    white-space: nowrap;
+  }
+  .gig-table th {
+    font-weight: 600;
+    color: var(--text-muted-light);
+  }
+  .gig-table td {
+    color: var(--text-light);
+  }
+  .gig-table tr:last-child td {
+    border-bottom: none;
+  }
+  .gig-table tr:hover {
+    background: var(--primary-light);
+  }
+  .status-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: #fff;
+  }
+  .status-active {
+    background: var(--success-color);
+  }
+  .status-pending {
+    background: var(--warning-color);
+  }
+  .status-completed {
+    background: var(--text-muted-light);
+  }
+  .action-btn {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+  .action-btn:hover {
+    background: var(--accent-color);
+    color: var(--text-light);
+  }
+
+  /* --- Activity Feed --- */
+  .activity-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .activity-item {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+  }
+  .activity-icon {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+  .activity-icon.proposal {
+    background: var(--primary-color);
+  }
+  .activity-icon.message {
+    background: var(--accent-color);
+  }
+  .activity-icon.completed {
+    background: var(--success-color);
+  }
+  .activity-content p {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    line-height: 1.4;
+    margin-bottom: 2px;
+  }
+  .activity-content p strong {
+    font-weight: 600;
+  }
+  .activity-content .timestamp {
+    font-size: 0.8rem;
+    color: var(--text-muted-light);
+  }
+
+  /* --- Charts Section --- */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+  .chart-container {
+    background: var(--card-light);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    animation: fadeInUp 0.5s ease backwards;
+    animation-delay: 0.8s;
+  }
+  .chart-container h2 {
+    margin-bottom: 20px;
+    color: var(--text-light);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  /* --- Floating Button --- */
+  .add-gig {
+    position: fixed;
+    right: 40px;
+    bottom: 40px;
+    background: var(--primary-color);
+    color: white;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 2rem;
+    font-weight: 300;
+    box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+    cursor: pointer;
+    transition: all 0.3s;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .add-gig:hover {
+    background: var(--accent-color);
+    color: var(--text-light);
+    transform: scale(1.05) rotate(90deg);
+  }
+
+  /* --- Modal --- */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+  }
+  .modal.active {
+    display: flex;
+  }
+  .modal-content {
+    background: var(--card-light);
+    padding: 30px 35px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: var(--shadow);
+    animation: scaleUp 0.4s ease;
+  }
+  .modal-content h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: 20px;
+    text-align: left;
+  }
+  .form-group {
+    margin-bottom: 15px;
+    text-align: left;
+  }
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-muted-light);
+    margin-bottom: 8px;
+  }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border-light);
+    background: var(--primary-light);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+  body.dark .form-group input,
+  body.dark .form-group textarea,
+  body.dark .form-group select {
+    background: var(--card-dark);
+    border-color: var(--border-dark);
+    color: var(--text-dark);
+  }
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px var(--primary-light);
+  }
+  .modal-actions {
+    margin-top: 25px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .modal-actions button {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: 0.3s;
+  }
+  .btn-secondary {
+    background: var(--border-light);
+    color: var(--text-muted-light);
+  }
+  .btn-secondary:hover {
+    background: #d1d5db;
+  }
+  .btn-primary {
+    background: var(--primary-color);
+    color: white;
+  }
+  .btn-primary:hover {
+    background: #3a82d0;
+  }
+
+  /* --- Animation Keyframes --- */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes fadeInDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes scaleUp {
+    from {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* --- Responsive --- */
+  @media (max-width: 1200px) {
+    .data-grid {
+      grid-template-columns: 1fr;
+    }
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 768px) {
+    body {
+      flex-direction: column;
+    }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: relative;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 15px;
+    }
+    .sidebar-header {
+      margin-bottom: 0;
+    }
+    .sidebar-nav {
+      display: none; /* Hide nav on mobile, would need a burger menu */
+    }
+    .sidebar-toggle {
+      display: none; /* Hide toggle on mobile */
+    }
+    .main {
+      margin-left: 0;
+      width: 100%;
+      padding: 15px;
+      padding-top: var(--header-height);
+    }
+    .main-header {
+      left: 0;
+      width: 100%;
+      padding: 10px 15px;
+    }
+    .search-bar {
+      display: none; /* Hide search on mobile for simplicity */
+    }
+    .dashboard-greeting h1 {
+      font-size: 1.5rem;
+    }
+    .overview {
+      grid-template-columns: 1fr;
+    }
+    .data-grid,
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+    .add-gig {
+      right: 20px;
+      bottom: 20px;
+      width: 50px;
+      height: 50px;
+      font-size: 1.5rem;
+    }
+    .modal-content {
+      width: 90%;
+      padding: 20px;
+    }
+  }
+</style>
+</head>
+<body class="">
+  <div class="sidebar">
+    <div>
+      <div class="sidebar-header">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <h2>Skill Connect</h2>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="active"><i class="fa-solid fa-table-columns"></i> <span>Dashboard</span></a>
+        <a href="#gigs-section" id="myGigsBtn"><i class="fa-solid fa-rectangle-list"></i> <span>My Gigs</span></a>
+        <a href="#"><i class="fa-solid fa-file-invoice-dollar"></i> <span>Payments</span></a>
+        <a href="#"><i class="fa-solid fa-message"></i> <span>Messages</span></a>
+        <a href="#"><i class="fa-solid fa-star"></i> <span>Find Students</span></a>
+      </nav>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+  </div>
+
+  <main class="main">
+    <header class="main-header">
+      <div class="search-bar">
+        <i class="fa-solid fa-search"></i>
+        <input type="text" placeholder="Search for gigs, students..." />
+      </div>
+      <div class="header-controls">
+        <div class="toggle-mode" id="modeToggle">
+          <i class="fa-solid fa-moon"></i>
+        </div>
+        <div class="profile-avatar" id="profileBtn">
+          <img src="https://i.pravatar.cc/50?img=5" alt="user" />
+          <div class="profile-dropdown" id="profileDropdown">
+            <div class="user-info">
+              <h4>Rahul Sharma</h4>
+              <p>Client</p>
+            </div>
+            <a href="#"><i class="fa-solid fa-user"></i> Profile</a>
+            <a href="#"><i class="fa-solid fa-gear"></i> Settings</a>
+            <a href="#" class="logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="dashboard-greeting">
+      <h1>Welcome back, Rahul 👋</h1>
+      <p>Here's what's happening with your projects today.</p>
+    </section>
+
+    <div class="ticker">
+      <span
+        >🎉 Ananya completed a new project • Rohan was hired for React Gig • Sneha uploaded new portfolio • Arjun submitted design draft • Rahul posted a new gig • 3 new proposals for "Logo Design" • Welcome to the new dashboard!
+      </span>
+    </div>
+
+    <section class="overview">
+      <div class="card">
+        <div class="card-header">
+          <h3>Total Gigs Posted</h3>
+          <i class="fa-solid fa-rectangle-list"></i>
+        </div>
+        <p class="value" id="gigCount">8</p>
+        <p class="change positive">
+          <i class="fa-solid fa-arrow-up"></i> 1 new gig this week
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Active Projects</h3>
+          <i class="fa-solid fa-person-running"></i>
+        </div>
+        <p class="value">3</p>
+        <p class="change positive">
+          <i class="fa-solid fa-arrow-up"></i> 1 started yesterday
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Total Spent</h3>
+          <i class="fa-solid fa-indian-rupee-sign"></i>
+        </div>
+        <p class="value">12,800</p>
+        <p class="change negative">
+          <i class="fa-solid fa-arrow-down"></i> 5% less than last month
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Pending Proposals</h3>
+          <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+        <p class="value">5</p>
+        <p class="change positive">
+          <i class="fa-solid fa-arrow-up"></i> 2 new today
+        </p>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="chart-container">
+        <h2>Spending Snapshot (Last 6 Months)</h2>
+        <canvas id="spendingChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h2>Gigs by Category</h2>
+        <canvas id="gigsChart" style="max-height: 250px; margin-top: 20px"></canvas>
+      </div>
+    </section>
+
+    <div class="data-grid">
+      <section class="section" id="gigs-section">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h2>My Gigs</h2>
+          <div class="gig-tabs">
+            <button class="tab-btn active" data-filter="all">All</button>
+            <button class="tab-btn" data-filter="active">Active</button>
+            <button class="tab-btn" data-filter="completed">Completed</button>
+          </div>
+        </div>
+        <div class="gig-table-wrapper">
+          <table class="gig-table" id="gigTable">
+            <thead>
+              <tr>
+                <th>Gig Title</th>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Budget (₹)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-status="active">
+                <td>🎥 Video Editing for College Fest</td>
+                <td>Rohan K.</td>
+                <td>
+                  <span class="status-badge status-active">Active</span>
+                </td>
+                <td>5,000</td>
+                <td><button class="action-btn">Manage</button></td>
+              </tr>
+              <tr data-status="active">
+                <td>🧑‍💻 Portfolio Website Development</td>
+                <td>Ananya S.</td>
+                <td>
+                  <span class="status-badge status-active">Active</span>
+                </td>
+                <td>8,000</td>
+                <td><button class="action-btn">Manage</button></td>
+              </tr>
+              <tr data-status="completed">
+                <td>🎨 Logo Design for Café</td>
+                <td>Priya M.</td>
+                <td>
+                  <span class="status-badge status-completed">Completed</span>
+                </td>
+                <td>2,500</td>
+                <td><button class="action-btn">View</button></td>
+              </tr>
+              <tr data-status="pending">
+                <td>✍️ Blog Content Writing</td>
+                <td>-</td>
+                <td>
+                  <span class="status-badge status-pending">Pending</span>
+                </td>
+                <td>3,000</td>
+                <td><button class="action-btn">Review</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Recent Activity</h2>
+        <div class="activity-feed">
+          <div class="activity-item">
+            <div class="activity-icon proposal">
+              <i class="fa-solid fa-file-lines"></i>
+            </div>
+            <div class="activity-content">
+              <p>
+                <strong>3 new proposals</strong> for “Portfolio Website
+                Development”.
+              </p>
+              <span class="timestamp">15 minutes ago</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon message">
+              <i class="fa-solid fa-message"></i>
+            </div>
+            <div class="activity-content">
+              <p>New message from <strong>Ananya (Developer)</strong>.</p>
+              <span class="timestamp">1 hour ago</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon completed">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div class="activity-content">
+              <p>Your <strong>“Logo Design for Café”</strong> was completed!</p>
+              <span class="timestamp">3 hours ago</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon proposal">
+              <i class="fa-solid fa-file-lines"></i>
+            </div>
+            <div class="activity-content">
+              <p>
+                <strong>1 new proposal</strong> for “Blog Content Writing”.
+              </p>
+              <span class="timestamp">Yesterday</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="add-gig" id="addGigBtn">＋</div>
+
+  <div class="modal" id="gigModal">
+    <div class="modal-content">
+      <h3>Post a New Gig</h3>
+      <div class="form-group">
+        <label for="gigTitle">Gig Title</label>
+        <input type="text" id="gigTitle" placeholder="e.g., Video Editor for YouTube" />
+      </div>
+      <div class="form-group">
+        <label for="gigDesc">Description</label>
+        <textarea id="gigDesc" rows="3" placeholder="Describe your gig in detail"></textarea>
+      </div>
+      <div style="display: flex; gap: 15px">
+        <div class="form-group" style="flex: 1">
+          <label for="gigBudget">Budget (₹)</label>
+          <input type="number" id="gigBudget" placeholder="e.g., 5000" />
+        </div>
+        <div class="form-group" style="flex: 1">
+          <label for="gigCategory">Category</label>
+          <select id="gigCategory">
+            <option value="Design">Design</option>
+            <option value="Development">Development</option>
+            <option value="Writing">Writing</option>
+            <option value="Video">Video</option>
+            <option value="Marketing">Marketing</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="closeModalBtn">Cancel</button>
+        <button class="btn-primary" onclick="addGig()">Post Gig</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* --- Chart.js Instances --- */
+  let spendingChartInstance, gigsChartInstance;
+  
+  /* --- Chart Colors --- */
+  const chartColors = {
+    light: {
+      grid: '#e5e7eb',
+      ticks: '#6b7280',
+      tooltipBg: '#ffffff',
+      tooltipText: '#1e1e1e',
+    },
+    dark: {
+      grid: '#374151',
+      ticks: '#9ca3af',
+      tooltipBg: '#1e1e1e',
+      tooltipText: '#f0f0f0',
+    }
+  };
+  
+  // Helper to get current theme colors
+  function getChartColors() {
+    return document.body.classList.contains('dark') ? chartColors.dark : chartColors.light;
+  }
+
+  /* --- Setup Charts --- */
+  function setupCharts() {
+    const spendingCtx = document.getElementById('spendingChart').getContext('2d');
+    const gigsCtx = document.getElementById('gigsChart').getContext('2d');
+    const colors = getChartColors();
+    
+    // Gradient for line chart
+    const gradient = spendingCtx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(74, 144, 226, 0.6)');
+    gradient.addColorStop(1, 'rgba(74, 144, 226, 0)');
+
+    // Destroy old charts if they exist (for theme switching)
+    if(spendingChartInstance) spendingChartInstance.destroy();
+    if(gigsChartInstance) gigsChartInstance.destroy();
+
+    // Spending Chart (Line)
+    spendingChartInstance = new Chart(spendingCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+          label: 'Spending (₹)',
+          data: [2500, 4000, 3000, 5500, 4800, 6200],
+          backgroundColor: gradient,
+          borderColor: '#4A90E2',
+          borderWidth: 3,
+          tension: 0.4,
+          pointBackgroundColor: '#4A90E2',
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          fill: true,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: colors.tooltipBg,
+            titleColor: colors.tooltipText,
+            bodyColor: colors.tooltipText,
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { color: colors.ticks },
+            grid: { color: colors.grid, drawBorder: false },
+          },
+          x: {
+            ticks: { color: colors.ticks },
+            grid: { display: false },
+          }
+        }
+      }
+    });
+
+    // Gigs Chart (Doughnut)
+    gigsChartInstance = new Chart(gigsCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Development', 'Design', 'Video', 'Writing'],
+        datasets: [{
+          label: 'Gigs',
+          data: [3, 2, 2, 1],
+          backgroundColor: ['#4A90E2', '#FFD166', '#2ECC71', '#E74C3C'],
+          borderColor: document.body.classList.contains('dark') ? '#1e1e1e' : '#ffffff',
+          borderWidth: 4,
+          hoverOffset: 10,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: { color: colors.ticks }
+          },
+          tooltip: {
+            backgroundColor: colors.tooltipBg,
+            titleColor: colors.tooltipText,
+            bodyColor: colors.tooltipText,
+          }
+        }
+      }
+    });
+  }
+
+  /* --- DOM Elements --- */
+  const modal = document.getElementById("gigModal");
+  const addBtn = document.getElementById("addGigBtn");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const modeBtn = document.getElementById("modeToggle");
+  const body = document.body;
+  const sidebarToggle = document.getElementById("sidebarToggle");
+  const profileBtn = document.getElementById("profileBtn");
+  const profileDropdown = document.getElementById("profileDropdown");
+  const myGigsBtn = document.getElementById("myGigsBtn");
+  const gigsTabs = document.querySelectorAll(".tab-btn");
+  const gigTable = document.getElementById("gigTable").getElementsByTagName('tbody')[0];
+
+  /* --- Modal Logic --- */
+  addBtn.onclick = () => modal.classList.add('active');
+  closeModalBtn.onclick = () => modal.classList.remove('active');
+  modal.onclick = (e) => {
+    if (e.target === modal) modal.classList.remove('active');
+  };
+
+  /* --- Add Gig Function --- */
+  function addGig() {
+    const title = document.getElementById("gigTitle").value;
+    const budget = document.getElementById("gigBudget").value;
+    if (!title || !budget) return alert("Please fill in all fields!");
+
+    // Add to table
+    const newRow = gigTable.insertRow(0);
+    newRow.setAttribute('data-status', 'pending');
+    newRow.innerHTML = `
+      <td>🆕 ${title}</td>
+      <td>-</td>
+      <td><span class="status-badge status-pending">Pending</span></td>
+      <td>${budget}</td>
+      <td><button class="action-btn">Review</button></td>
+    `;
+    
+    // Update count
+    const count = document.getElementById("gigCount");
+    count.textContent = parseInt(count.textContent) + 1;
+    
+    // Close modal & reset
+    modal.classList.remove('active');
+    document.getElementById("gigTitle").value = "";
+    document.getElementById("gigDesc").value = "";
+    document.getElementById("gigBudget").value = "";
+  }
+
+  /* --- Dark/Light Mode --- */
+  function setMode(isDark) {
+    if (isDark) {
+      body.classList.add("dark");
+      modeBtn.innerHTML = `<i class="fa-solid fa-sun"></i>`;
+      localStorage.setItem("theme", "dark");
+    } else {
+      body.classList.remove("dark");
+      modeBtn.innerHTML = `<i class="fa-solid fa-moon"></i>`;
+      localStorage.setItem("theme", "light");
+    }
+    // Re-render charts with new colors
+    setupCharts();
+  }
+  
+  modeBtn.onclick = () => {
+    setMode(!body.classList.contains("dark"));
+  };
+
+  // Check for saved theme
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme) {
+    setMode(savedTheme === "dark");
+  } else {
+    // Default to light
+    setMode(false);
+  }
+
+  /* --- Sidebar Toggle --- */
+  sidebarToggle.onclick = () => {
+    body.classList.toggle("sidebar-collapsed");
+    const isCollapsed = body.classList.contains("sidebar-collapsed");
+    localStorage.setItem("sidebar", isCollapsed ? "collapsed" : "expanded");
+  };
+
+  // Check for saved sidebar state
+  const savedSidebar = localStorage.getItem("sidebar");
+  if (savedSidebar === "collapsed") {
+    body.classList.add("sidebar-collapsed");
+  }
+
+  /* --- Profile Dropdown --- */
+  profileBtn.onclick = (e) => {
+    e.stopPropagation(); // Prevent window click from firing
+    profileDropdown.classList.toggle("active");
+  };
+  // Close dropdown if clicking outside
+  window.onclick = (e) => {
+    if (profileDropdown.classList.contains("active") && !profileBtn.contains(e.target)) {
+      profileDropdown.classList.remove("active");
+    }
+  };
+
+  /* --- Scroll to Gigs --- */
+  myGigsBtn.onclick = (e) => {
+    e.preventDefault();
+    document.getElementById("gigs-section").scrollIntoView();
+  };
+  
+  /* --- Gig Table Filtering --- */
+  gigsTabs.forEach(tab => {
+    tab.onclick = () => {
+      // Update active tab
+      gigsTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      
+      const filter = tab.getAttribute('data-filter');
+      const rows = gigTable.getElementsByTagName('tr');
+      
+      for (let row of rows) {
+        if (filter === 'all') {
+          row.style.display = '';
+        } else {
+          row.style.display = row.getAttribute('data-status') === filter ? '' : 'none';
+        }
+      }
+    }
+  });
+
+  /* --- Initial Chart Load --- */
+  // Moved setupCharts() call to be part of the theme setting logic
+  // to ensure charts are rendered with the correct theme on load.
+  
+</script>
+</body>
+</html>

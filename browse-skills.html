@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Browse Skills | Student Skill Connect</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #4a90e2;
+        --accent-color: #ffd166;
+        --bg-gradient: linear-gradient(145deg, #eaf4ff, #ffffff);
+        --text-dark: #1e1e1e;
+        --shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-dark);
+        min-height: 100vh;
+      }
+
+      header {
+        text-align: center;
+        padding: 80px 20px 40px;
+        animation: fadeInDown 0.8s ease;
+      }
+
+      header h1 {
+        font-size: 2.4rem;
+        color: var(--primary-color);
+        margin-bottom: 8px;
+      }
+
+      header p {
+        font-size: 1.1rem;
+        color: #555;
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-25px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Search Bar */
+      .search-bar {
+        text-align: center;
+        margin-top: 20px;
+        animation: fadeIn 1s ease;
+      }
+
+      .search-bar input {
+        width: 60%;
+        padding: 12px 18px;
+        border-radius: 30px;
+        border: 1px solid #d4e4ff;
+        box-shadow: var(--shadow);
+        font-size: 1rem;
+        outline: none;
+      }
+
+      .search-bar input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 12px rgba(74, 144, 226, 0.25);
+      }
+
+      /* Student Grid */
+      .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 30px;
+        padding: 60px 8%;
+        animation: fadeIn 1.2s ease;
+      }
+
+      .skill-card {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        text-align: center;
+        backdrop-filter: blur(10px);
+        animation: floatIn 0.8s ease;
+      }
+
+      .skill-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(74, 144, 226, 0.15);
+      }
+
+      .profile-pic {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.25);
+        border: 3px solid #fff;
+      }
+
+      .skill-card h3 {
+        margin: 10px 0 5px;
+        color: var(--text-dark);
+      }
+
+      .skill-title {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+
+      .rating {
+        color: #777;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+      }
+
+      .bio {
+        font-size: 0.9rem;
+        color: #555;
+        margin-bottom: 12px;
+      }
+
+      .tags {
+        margin-bottom: 15px;
+      }
+
+      .tag {
+        display: inline-block;
+        background: rgba(74, 144, 226, 0.1);
+        color: var(--primary-color);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        margin: 4px;
+      }
+
+      .button-primary {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s ease;
+      }
+
+      .button-primary:hover {
+        background-color: #3f7fd1;
+        transform: scale(1.05);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(25px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      footer {
+        text-align: center;
+        padding: 40px;
+        color: #777;
+        font-size: 0.9rem;
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      @media (max-width: 768px) {
+        .search-bar input {
+          width: 85%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>🌟 Browse Skills</h1>
+      <p>Discover skilled students ready to collaborate and work with you.</p>
+    </header>
+
+    <div class="search-bar">
+      <input
+        type="text"
+        id="skillSearchInput"
+        placeholder="Search for skills (e.g. Web Design, Video Editing...)"
+        onkeyup="filterStudentSkills()"
+      />
+    </div>
+
+    <div class="skills-grid" id="studentSkillsGrid">
+      <!-- Profile 1 -->
+      <div class="skill-card">
+        <img src="https://randomuser.me/api/portraits/women/60.jpg" class="profile-pic" />
+        <h3>Ananya Sharma</h3>
+        <p class="skill-title">🎨 Graphic Designer</p>
+        <div class="rating">⭐ 4.9 (22 reviews)</div>
+        <p class="bio">Creative designer passionate about branding and minimal design using Figma and Adobe tools.</p>
+        <div class="tags">
+          <span class="tag">Figma</span>
+          <span class="tag">Logo Design</span>
+          <span class="tag">Illustrator</span>
+        </div>
+        <button class="button-primary" onclick="viewProfile('Ananya Sharma')">View Profile</button>
+      </div>
+
+      <!-- Profile 2 -->
+      <div class="skill-card">
+        <img src="https://randomuser.me/api/portraits/men/65.jpg" class="profile-pic" />
+        <h3>Rohan Kumar</h3>
+        <p class="skill-title">💻 Web Developer</p>
+        <div class="rating">⭐ 5.0 (18 reviews)</div>
+        <p class="bio">Full-stack developer building modern, responsive web apps using React, Node.js, and MongoDB.</p>
+        <div class="tags">
+          <span class="tag">React</span>
+          <span class="tag">Node.js</span>
+          <span class="tag">MongoDB</span>
+        </div>
+        <button class="button-primary" onclick="viewProfile('Rohan Kumar')">View Profile</button>
+      </div>
+
+      <!-- Profile 3 -->
+      <div class="skill-card">
+        <img src="https://randomuser.me/api/portraits/men/41.jpg" class="profile-pic" />
+        <h3>Arjun Patel</h3>
+        <p class="skill-title">🎬 Video Editor</p>
+        <div class="rating">⭐ 4.8 (27 reviews)</div>
+        <p class="bio">Experienced editor for short films, vlogs, and reels. Skilled in Premiere Pro and After Effects.</p>
+        <div class="tags">
+          <span class="tag">Premiere Pro</span>
+          <span class="tag">After Effects</span>
+          <span class="tag">Color Grading</span>
+        </div>
+        <button class="button-primary" onclick="viewProfile('Arjun Patel')">View Profile</button>
+      </div>
+
+      <!-- Profile 4 -->
+      <div class="skill-card">
+        <img src="https://randomuser.me/api/portraits/women/49.jpg" class="profile-pic" />
+        <h3>Priya Verma</h3>
+        <p class="skill-title">✍️ Content Writer</p>
+        <div class="rating">⭐ 4.7 (31 reviews)</div>
+        <p class="bio">Writer with a knack for storytelling and marketing. Creates blogs, copy, and SEO articles.</p>
+        <div class="tags">
+          <span class="tag">SEO</span>
+          <span class="tag">Copywriting</span>
+          <span class="tag">Blogging</span>
+        </div>
+        <button class="button-primary" onclick="viewProfile('Priya Verma')">View Profile</button>
+      </div>
+    </div>
+
+    <footer>© 2025 Student Skill Connect | Connecting Ambition to Opportunity</footer>
+
+    <script>
+      function filterStudentSkills() {
+        const input = document.getElementById("skillSearchInput").value.toLowerCase();
+        const cards = document.querySelectorAll("#studentSkillsGrid .skill-card");
+        cards.forEach((card) => {
+          const text =
+            card.querySelector("h3").textContent.toLowerCase() +
+            card.querySelector(".skill-title").textContent.toLowerCase() +
+            card.querySelector(".bio").textContent.toLowerCase();
+          card.style.display = text.includes(input) ? "block" : "none";
+        });
+      }
+
+      function viewProfile(name) {
+        alert(`Profile of ${name} will open soon 🚀`);
+      }
+    </script>
+  </body>
+</html>
